@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard — CodeReview Pro{% endblock %}
+{% block page_title %}⚙ Admin Dashboard{% endblock %}
+
+{% block content %}
+<!-- Stats -->
+<div class="stats-grid" style="grid-template-columns:repeat(6,1fr);margin-bottom:24px;">
+  <div class="stat-card" style="--accent-color:#79c0ff">
+    <div class="stat-value">{{ stats.users }}</div>
+    <div class="stat-label">Total Users</div>
+    <div class="stat-icon">👤</div>
+  </div>
+  <div class="stat-card" style="--accent-color:#56d364">
+    <div class="stat-value">{{ stats.submissions }}</div>
+    <div class="stat-label">Submissions</div>
+    <div class="stat-icon">📄</div>
+  </div>
+  <div class="stat-card" style="--accent-color:#ff6b6b">
+    <div class="stat-value">{{ stats.bugs }}</div>
+    <div class="stat-label">Total Bugs</div>
+    <div class="stat-icon">🐛</div>
+  </div>
+  <div class="stat-card" style="--accent-color:#f97316">
+    <div class="stat-value">{{ stats.open_bugs }}</div>
+    <div class="stat-label">Open Bugs</div>
+    <div class="stat-icon">⚠</div>
+  </div>
+  <div class="stat-card" style="--accent-color:#e3b341">
+    <div class="stat-value">{{ stats.teams }}</div>
+    <div class="stat-label">Teams</div>
+    <div class="stat-icon">◈</div>
+  </div>
+  <div class="stat-card" style="--accent-color:#56d364">
+    <div class="stat-value">{{ stats.resolved }}</div>
+    <div class="stat-label">Resolved</div>
+    <div class="stat-icon">✅</div>
+  </div>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px;">
+  <!-- Recent Users -->
+  <div class="card">
+    <div class="card-header">
+      <h3>👤 Recent Users</h3>
+      <a href="{{ url_for('admin_users') }}" class="btn btn-secondary btn-sm">Manage All</a>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Username</th><th>Role</th><th>Joined</th></tr></thead>
+        <tbody>
+          {% for u in recent_users %}
+          <tr>
+            <td style="font-weight:500;">{{ u.username }}</td>
+            <td><span class="badge {% if u.role=='admin' %}badge-critical{% else %}badge-analyzed{% endif %}">{{ u.role }}</span></td>
+            <td style="font-size:0.78rem;color:var(--text-muted);">
+              {{ u.created_at.strftime('%b %d, %Y') if u.created_at else '—' }}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Recent Submissions -->
+  <div class="card">
+    <div class="card-header">
+      <h3>📋 Recent Submissions</h3>
+      <a href="{{ url_for('admin_submissions') }}" class="btn btn-secondary btn-sm">View All</a>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Title</th><th>User</th><th>Lang</th><th>Status</th></tr></thead>
+        <tbody>
+          {% for s in recent_subs %}
+          <tr>
+            <td style="max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500;">{{ s.title }}</td>
+            <td style="color:var(--text-muted);font-size:0.8rem;">{{ s.username }}</td>
+            <td><span class="badge badge-{{ s.language }}">{{ s.language }}</span></td>
+            <td><span class="badge badge-{{ s.status }}">{{ s.status }}</span></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Activity Log -->
+<div class="card">
+  <div class="card-header"><h3>📜 Recent Activity Log</h3></div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Time</th><th>User</th><th>Action</th><th>Details</th><th>IP</th></tr></thead>
+      <tbody>
+        {% for a in activity %}
+        <tr>
+          <td style="font-size:0.75rem;color:var(--text-muted);white-space:nowrap;font-family:var(--mono);">
+            {{ a.created_at.strftime('%m/%d %H:%M') if a.created_at else '—' }}
+          </td>
+          <td style="font-size:0.85rem;">{{ a.username or 'System' }}</td>
+          <td style="font-size:0.85rem;font-weight:500;">{{ a.action }}</td>
+          <td style="font-size:0.78rem;color:var(--text-muted);max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ a.details or '—' }}</td>
+          <td style="font-size:0.75rem;color:var(--text-muted);font-family:var(--mono);">{{ a.ip_address or '—' }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

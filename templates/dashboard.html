@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — CodeReview Pro{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block topbar_actions %}
+  <a href="{{ url_for('submit_code') }}" class="btn btn-primary btn-sm">↑ Submit Code</a>
+{% endblock %}
+
+{% block content %}
+<div class="stats-grid">
+  <div class="stat-card" style="--accent-color: #79c0ff">
+    <div class="stat-value">{{ total_subs }}</div>
+    <div class="stat-label">Submissions</div>
+    <div class="stat-icon">📄</div>
+  </div>
+  <div class="stat-card" style="--accent-color: #ff6b6b">
+    <div class="stat-value">{{ total_bugs }}</div>
+    <div class="stat-label">Bugs Found</div>
+    <div class="stat-icon">🐛</div>
+  </div>
+  <div class="stat-card" style="--accent-color: #f97316">
+    <div class="stat-value">{{ open_bugs }}</div>
+    <div class="stat-label">Open Bugs</div>
+    <div class="stat-icon">⚠</div>
+  </div>
+  <div class="stat-card" style="--accent-color: #56d364">
+    <div class="stat-value">{{ teams|length }}</div>
+    <div class="stat-label">Teams</div>
+    <div class="stat-icon">◈</div>
+  </div>
+</div>
+
+<div style="display:grid; grid-template-columns:2fr 1fr; gap:20px;">
+  <!-- Recent Submissions -->
+  <div class="card">
+    <div class="card-header">
+      <h3>📋 Recent Submissions</h3>
+      <a href="{{ url_for('history') }}" class="btn btn-secondary btn-sm">View All</a>
+    </div>
+    {% if submissions %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Title</th>
+            <th>Language</th>
+            <th>Status</th>
+            <th>Date</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for s in submissions %}
+          <tr>
+            <td style="max-width:200px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">{{ s.title }}</td>
+            <td><span class="badge badge-{{ s.language }}">{{ s.language }}</span></td>
+            <td><span class="badge badge-{{ s.status }}">{{ s.status }}</span></td>
+            <td style="color:var(--text-muted); font-size:0.78rem;">
+              {{ s.submitted_at.strftime('%b %d, %Y') if s.submitted_at else '—' }}
+            </td>
+            <td><a href="{{ url_for('view_submission', sub_id=s.submission_id) }}" class="btn btn-secondary btn-sm">View</a></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <div class="icon">📭</div>
+      <p>No submissions yet. Submit your first code!</p>
+      <a href="{{ url_for('submit_code') }}" class="btn btn-primary">Submit Code</a>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Teams -->
+  <div class="card">
+    <div class="card-header">
+      <h3>◈ My Teams</h3>
+      <a href="{{ url_for('create_team') }}" class="btn btn-secondary btn-sm">+ New</a>
+    </div>
+    {% if teams %}
+    <div class="card-body" style="padding:0;">
+      {% for t in teams %}
+      <div style="padding:12px 20px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between;">
+        <span style="font-size:0.875rem; font-weight:500;">{{ t.team_name }}</span>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state" style="padding:32px;">
+      <div class="icon">🤝</div>
+      <p>Not on any team yet.</p>
+      <a href="{{ url_for('create_team') }}" class="btn btn-secondary btn-sm">Create Team</a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Quick Actions -->
+<div style="margin-top:20px;">
+  <div class="card">
+    <div class="card-header"><h3>⚡ Quick Actions</h3></div>
+    <div class="card-body" style="display:flex; gap:12px; flex-wrap:wrap;">
+      <a href="{{ url_for('submit_code') }}" class="btn btn-primary">↑ Submit Code</a>
+      <a href="{{ url_for('history') }}" class="btn btn-secondary">◷ View History</a>
+      <a href="{{ url_for('mentor') }}" class="btn btn-secondary">🎓 Personal Mentor</a>
+      <a href="{{ url_for('create_team') }}" class="btn btn-secondary">◈ Create Team</a>
+      <a href="{{ url_for('profile') }}" class="btn btn-secondary">◉ Profile</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}All Submissions — Admin{% endblock %}
+{% block page_title %}📋 All Submissions{% endblock %}
+{% block topbar_actions %}
+  <a href="{{ url_for('admin_dashboard') }}" class="btn btn-secondary btn-sm">← Admin Dashboard</a>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <h3>All Submissions ({{ submissions|length }})</h3>
+    <div style="display:flex;gap:8px;">
+      <input type="text" id="searchBox" placeholder="Search…" onkeyup="filterTable()"
+             style="width:200px;padding:6px 10px;font-size:0.8rem;">
+    </div>
+  </div>
+  <div class="table-wrap">
+    <table id="subTable">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Title</th>
+          <th>User</th>
+          <th>Language</th>
+          <th>Bugs</th>
+          <th>Status</th>
+          <th>Team</th>
+          <th>Submitted</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in submissions %}
+        <tr>
+          <td style="font-family:var(--mono);color:var(--text-muted);font-size:0.75rem;">{{ s.submission_id }}</td>
+          <td style="font-weight:500;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ s.title }}</td>
+          <td style="color:var(--text-muted);font-size:0.82rem;">{{ s.username }}</td>
+          <td><span class="badge badge-{{ s.language }}">{{ s.language }}</span></td>
+          <td style="font-family:var(--mono);text-align:center;
+            color:{% if s.bug_count>0 %}var(--critical){% else %}var(--low){% endif %};">
+            {{ s.bug_count }}
+          </td>
+          <td><span class="badge badge-{{ s.status }}">{{ s.status }}</span></td>
+          <td style="color:var(--text-muted);font-size:0.78rem;">{{ s.team_id or '—' }}</td>
+          <td style="font-size:0.78rem;color:var(--text-muted);white-space:nowrap;">
+            {{ s.submitted_at.strftime('%b %d, %Y') if s.submitted_at else '—' }}
+          </td>
+          <td>
+            <a href="{{ url_for('view_submission', sub_id=s.submission_id) }}" class="btn btn-secondary btn-sm">View</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function filterTable() {
+  const q = document.getElementById('searchBox').value.toLowerCase();
+  document.querySelectorAll('#subTable tbody tr').forEach(row => {
+    row.style.display = row.textContent.toLowerCase().includes(q) ? '' : 'none';
+  });
+}
+</script>
+{% endblock %}

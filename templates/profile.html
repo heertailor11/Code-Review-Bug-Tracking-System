@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Profile — CodeReview Pro{% endblock %}
+{% block page_title %}◉ My Profile{% endblock %}
+
+{% block content %}
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;max-width:800px;">
+  <div class="card">
+    <div class="card-header"><h3>👤 Account Info</h3></div>
+    <div class="card-body">
+      <div style="margin-bottom:16px;">
+        <label style="font-size:0.75rem;color:var(--text-muted);">USERNAME</label>
+        <div style="font-family:var(--mono);font-size:1rem;margin-top:2px;">{{ user.username }}</div>
+      </div>
+      <div style="margin-bottom:16px;">
+        <label style="font-size:0.75rem;color:var(--text-muted);">EMAIL</label>
+        <div style="font-size:0.9rem;margin-top:2px;">{{ user.email }}</div>
+      </div>
+      <div style="margin-bottom:16px;">
+        <label style="font-size:0.75rem;color:var(--text-muted);">ROLE</label>
+        <div style="margin-top:4px;"><span class="badge {% if user.role=='admin' %}badge-critical{% else %}badge-analyzed{% endif %}">{{ user.role }}</span></div>
+      </div>
+      <div>
+        <label style="font-size:0.75rem;color:var(--text-muted);">MEMBER SINCE</label>
+        <div style="font-size:0.875rem;margin-top:2px;color:var(--text-muted);">
+          {{ user.created_at.strftime('%B %d, %Y') if user.created_at else '—' }}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <div class="stats-grid" style="grid-template-columns:1fr 1fr;margin-bottom:16px;">
+      <div class="stat-card" style="--accent-color:#79c0ff">
+        <div class="stat-value">{{ stats.submissions }}</div>
+        <div class="stat-label">Submissions</div>
+      </div>
+      <div class="stat-card" style="--accent-color:#ff6b6b">
+        <div class="stat-value">{{ stats.bugs }}</div>
+        <div class="stat-label">Bugs Found</div>
+      </div>
+      <div class="stat-card" style="--accent-color:#56d364">
+        <div class="stat-value">{{ stats.teams }}</div>
+        <div class="stat-label">Teams</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="grid-column:1/-1;">
+    <div class="card-header"><h3>🔑 Change Password</h3></div>
+    <div class="card-body">
+      <form method="POST" action="{{ url_for('change_password') }}" style="display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:12px;align-items:end;">
+        <div class="form-group" style="margin:0;">
+          <label>Current Password</label>
+          <input type="password" name="current_password" required>
+        </div>
+        <div class="form-group" style="margin:0;">
+          <label>New Password</label>
+          <input type="password" name="new_password" required>
+        </div>
+        <div class="form-group" style="margin:0;">
+          <label>Confirm New</label>
+          <input type="password" name="confirm_password" required>
+        </div>
+        <button type="submit" class="btn btn-primary">Update</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

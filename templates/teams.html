@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Teams — CodeReview Pro{% endblock %}
+{% block page_title %}◈ Teams{% endblock %}
+{% block topbar_actions %}
+  <a href="{{ url_for('create_team') }}" class="btn btn-primary btn-sm">+ Create Team</a>
+{% endblock %}
+
+{% block content %}
+{% if teams %}
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;">
+  {% for t in teams %}
+  <div class="card" style="transition:transform 0.15s;">
+    <div class="card-body">
+      <div style="display:flex;align-items:start;justify-content:space-between;margin-bottom:12px;">
+        <div>
+          <h3 style="font-size:1rem;margin-bottom:4px;">{{ t.team_name }}</h3>
+          {% if t.description %}
+          <p style="font-size:0.8rem;color:var(--text-muted);">{{ t.description[:80] }}{% if t.description|length > 80 %}…{% endif %}</p>
+          {% endif %}
+        </div>
+        <span class="badge {% if t.my_role=='owner' %}badge-critical{% else %}badge-analyzed{% endif %}">
+          {{ t.my_role }}
+        </span>
+      </div>
+      <div style="display:flex;gap:16px;margin-bottom:16px;">
+        <div style="text-align:center;">
+          <div style="font-family:var(--mono);font-size:1.2rem;font-weight:700;color:var(--accent2);">{{ t.member_count }}</div>
+          <div style="font-size:0.7rem;color:var(--text-muted);">Members</div>
+        </div>
+      </div>
+      <a href="{{ url_for('team_detail', team_id=t.team_id) }}" class="btn btn-secondary btn-sm" style="width:100%;justify-content:center;">View Team →</a>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+  <div class="icon">🤝</div>
+  <p>You're not part of any team yet.</p>
+  <a href="{{ url_for('create_team') }}" class="btn btn-primary">Create a Team</a>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}CodeReview Pro{% endblock %}</title>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Sora:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg:        #0d1117;
+      --surface:   #161b22;
+      --surface2:  #21262d;
+      --border:    #30363d;
+      --accent:    #f78166;
+      --accent2:   #79c0ff;
+      --accent3:   #56d364;
+      --accent4:   #e3b341;
+      --text:      #e6edf3;
+      --text-muted:#8b949e;
+      --critical:  #ff6b6b;
+      --high:      #f97316;
+      --medium:    #eab308;
+      --low:       #22c55e;
+      --radius:    10px;
+      --mono:      'JetBrains Mono', monospace;
+      --sans:      'Sora', sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+    }
+    a { color: var(--accent2); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* ── SIDEBAR ── */
+    .sidebar {
+      width: 240px;
+      min-height: 100vh;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0; left: 0;
+      z-index: 100;
+    }
+    .sidebar-logo {
+      padding: 24px 20px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .sidebar-logo h1 {
+      font-family: var(--mono);
+      font-size: 1.1rem;
+      color: var(--accent);
+      letter-spacing: -0.5px;
+    }
+    .sidebar-logo span { color: var(--accent2); }
+    .sidebar-logo p {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+    .sidebar-nav {
+      flex: 1;
+      padding: 12px 0;
+      overflow-y: auto;
+    }
+    .nav-section {
+      padding: 8px 16px 4px;
+      font-size: 0.65rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 20px;
+      color: var(--text-muted);
+      font-size: 0.875rem;
+      transition: all 0.15s;
+      border-left: 3px solid transparent;
+    }
+    .nav-link:hover, .nav-link.active {
+      color: var(--text);
+      background: var(--surface2);
+      border-left-color: var(--accent);
+      text-decoration: none;
+    }
+    .nav-link .icon { width: 16px; text-align: center; font-size: 0.9rem; }
+    .sidebar-footer {
+      padding: 16px 20px;
+      border-top: 1px solid var(--border);
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+    .sidebar-footer .username { color: var(--text); font-weight: 600; }
+    .sidebar-footer .role-badge {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 0.65rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      margin-left: 6px;
+    }
+    .role-badge.admin { background: #3b1f0a; color: var(--accent); border: 1px solid var(--accent); }
+    .role-badge.developer { background: #0d2340; color: var(--accent2); border: 1px solid var(--accent2); }
+
+    /* ── MAIN ── */
+    .main {
+      margin-left: 240px;
+      flex: 1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .topbar {
+      height: 56px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      padding: 0 28px;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .topbar-title {
+      font-size: 1rem;
+      font-weight: 600;
+      flex: 1;
+    }
+    .topbar-actions { display: flex; gap: 8px; }
+    .content { padding: 28px; flex: 1; }
+
+    /* ── ALERTS ── */
+    .alert {
+      padding: 12px 16px;
+      border-radius: var(--radius);
+      margin-bottom: 20px;
+      font-size: 0.875rem;
+      border-left: 4px solid;
+    }
+    .alert-success { background: #0f2a1a; border-color: var(--accent3); color: var(--accent3); }
+    .alert-danger  { background: #2a0f0f; border-color: var(--critical); color: var(--critical); }
+    .alert-warning { background: #2a2010; border-color: var(--accent4); color: var(--accent4); }
+    .alert-info    { background: #0d2340; border-color: var(--accent2); color: var(--accent2); }
+
+    /* ── CARDS ── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .card-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .card-header h3 { font-size: 0.9rem; font-weight: 600; }
+    .card-body { padding: 20px; }
+
+    /* ── STATS GRID ── */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      position: relative;
+      overflow: hidden;
+    }
+    .stat-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: var(--accent-color, var(--accent));
+    }
+    .stat-card .stat-value {
+      font-family: var(--mono);
+      font-size: 2rem;
+      font-weight: 700;
+      line-height: 1;
+      color: var(--accent-color, var(--accent));
+    }
+    .stat-card .stat-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .stat-card .stat-icon {
+      position: absolute;
+      top: 20px; right: 20px;
+      font-size: 1.5rem;
+      opacity: 0.2;
+    }
+
+    /* ── TABLE ── */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+    th {
+      text-align: left;
+      padding: 10px 14px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface2);
+    }
+    td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: var(--surface2); }
+
+    /* ── BADGES ── */
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 20px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+    .badge-critical { background: #2a0f0f; color: var(--critical); border: 1px solid var(--critical); }
+    .badge-high    { background: #2a1a0f; color: var(--high);     border: 1px solid var(--high); }
+    .badge-medium  { background: #2a2010; color: var(--medium);   border: 1px solid var(--medium); }
+    .badge-low     { background: #0f2a1a; color: var(--low);      border: 1px solid var(--low); }
+    .badge-open         { background: #2a0f0f; color: var(--critical); }
+    .badge-in_progress  { background: #2a2010; color: var(--medium); }
+    .badge-resolved     { background: #0f2a1a; color: var(--low); }
+    .badge-pending      { background: #2a2010; color: var(--medium); }
+    .badge-analyzed     { background: #0d2340; color: var(--accent2); }
+    .badge-reviewed     { background: #0f2a1a; color: var(--low); }
+    .badge-python     { background: #1a2a0f; color: #a8e063; border: 1px solid #a8e063; }
+    .badge-cpp        { background: #0f1a2a; color: #79c0ff; border: 1px solid #79c0ff; }
+    .badge-java       { background: #2a1a0f; color: var(--high); border: 1px solid var(--high); }
+    .badge-javascript { background: #2a2610; color: var(--accent4); border: 1px solid var(--accent4); }
+
+    /* ── BUTTONS ── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.15s;
+      font-family: var(--sans);
+    }
+    .btn-primary   { background: var(--accent);  color: #000; border-color: var(--accent); }
+    .btn-secondary { background: var(--surface2); color: var(--text); border-color: var(--border); }
+    .btn-danger    { background: #2a0f0f; color: var(--critical); border-color: var(--critical); }
+    .btn-success   { background: #0f2a1a; color: var(--accent3); border-color: var(--accent3); }
+    .btn-sm        { padding: 5px 10px; font-size: 0.78rem; }
+    .btn:hover     { opacity: 0.85; transform: translateY(-1px); }
+
+    /* ── FORMS ── */
+    .form-group { margin-bottom: 18px; }
+    label { display: block; font-size: 0.82rem; font-weight: 500; color: var(--text-muted); margin-bottom: 6px; }
+    input[type=text], input[type=email], input[type=password],
+    select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 0.875rem;
+      transition: border-color 0.15s;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent2);
+    }
+    textarea { resize: vertical; min-height: 120px; }
+    .code-textarea {
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      min-height: 300px;
+      tab-size: 4;
+    }
+    select option { background: var(--surface2); }
+
+    /* ── CODE BLOCK ── */
+    pre {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      overflow-x: auto;
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      line-height: 1.6;
+      max-height: 400px;
+    }
+    code { font-family: var(--mono); font-size: 0.85em; }
+
+    /* ── EMPTY STATE ── */
+    .empty-state {
+      text-align: center;
+      padding: 48px 24px;
+      color: var(--text-muted);
+    }
+    .empty-state .icon { font-size: 3rem; margin-bottom: 12px; }
+    .empty-state p { font-size: 0.9rem; margin-bottom: 16px; }
+
+    /* ── SEVERITY INDICATOR ── */
+    .sev-dot {
+      display: inline-block;
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      margin-right: 6px;
+    }
+    .sev-dot.critical { background: var(--critical); }
+    .sev-dot.high     { background: var(--high); }
+    .sev-dot.medium   { background: var(--medium); }
+    .sev-dot.low      { background: var(--low); }
+
+    /* ── COMPLEXITY BADGE ── */
+    .complexity-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-family: var(--mono);
+      font-size: 0.9rem;
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 768px) {
+      .sidebar { width: 60px; }
+      .sidebar-logo h1, .sidebar-logo p, .nav-link span, .nav-section,
+      .sidebar-footer .username, .sidebar-footer .role-badge { display: none; }
+      .main { margin-left: 60px; }
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    /* ── SCROLLBAR ── */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  </style>
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+{% if session.user_id %}
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <h1>&lt;<span>CR</span>Pro/&gt;</h1>
+    <p>Code Review & Bug Tracker</p>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section">Main</div>
+    <a href="{{ url_for('dashboard') }}" class="nav-link {% if request.endpoint=='dashboard' %}active{% endif %}">
+      <span class="icon">⊞</span><span>Dashboard</span>
+    </a>
+    <a href="{{ url_for('submit_code') }}" class="nav-link {% if request.endpoint=='submit_code' %}active{% endif %}">
+      <span class="icon">↑</span><span>Submit Code</span>
+    </a>
+    <a href="{{ url_for('history') }}" class="nav-link {% if request.endpoint=='history' %}active{% endif %}">
+      <span class="icon">◷</span><span>History</span>
+    </a>
+    <div class="nav-section">Growth</div>
+    <a href="{{ url_for('mentor') }}" class="nav-link {% if request.endpoint=='mentor' %}active{% endif %}">
+      <span class="icon">🎓</span><span>My Mentor</span>
+    </a>
+    <div class="nav-section">Collaboration</div>
+    <a href="{{ url_for('teams') }}" class="nav-link {% if request.endpoint in ['teams','team_detail','create_team'] %}active{% endif %}">
+      <span class="icon">◈</span><span>Teams</span>
+    </a>
+    {% if session.role == 'admin' %}
+    <div class="nav-section">Admin</div>
+    <a href="{{ url_for('admin_dashboard') }}" class="nav-link {% if 'admin' in request.endpoint %}active{% endif %}">
+      <span class="icon">⚙</span><span>Dashboard</span>
+    </a>
+    <a href="{{ url_for('admin_users') }}" class="nav-link {% if request.endpoint=='admin_users' %}active{% endif %}">
+      <span class="icon">👤</span><span>Users</span>
+    </a>
+    <a href="{{ url_for('admin_submissions') }}" class="nav-link {% if request.endpoint=='admin_submissions' %}active{% endif %}">
+      <span class="icon">📋</span><span>Submissions</span>
+    </a>
+    {% endif %}
+    <div class="nav-section">Account</div>
+    <a href="{{ url_for('profile') }}" class="nav-link {% if request.endpoint=='profile' %}active{% endif %}">
+      <span class="icon">◉</span><span>Profile</span>
+    </a>
+    <a href="{{ url_for('logout') }}" class="nav-link">
+      <span class="icon">⏏</span><span>Logout</span>
+    </a>
+  </nav>
+  <div class="sidebar-footer">
+    <span class="username">{{ session.username }}</span>
+    <span class="role-badge {{ session.role }}">{{ session.role }}</span>
+  </div>
+</aside>
+{% endif %}
+
+<main class="main">
+  {% if session.user_id %}
+  <div class="topbar">
+    <div class="topbar-title">{% block page_title %}{% endblock %}</div>
+    <div class="topbar-actions">{% block topbar_actions %}{% endblock %}</div>
+  </div>
+  {% endif %}
+
+  <div class="content">
+    {% for category, message in get_flashed_messages(with_categories=true) %}
+    <div class="alert alert-{{ category }}">{{ message }}</div>
+    {% endfor %}
+    {% block content %}{% endblock %}
+  </div>
+</main>
+
+{% block extra_js %}{% endblock %}
+</body>
+</html>

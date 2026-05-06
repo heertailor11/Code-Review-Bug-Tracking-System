@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}Personal Mentor — CodeReview Pro{% endblock %}
+{% block page_title %}🎓 Personal Mentor{% endblock %}
+
+{% block content %}
+<div style="max-width:800px;">
+  <div class="card" style="margin-bottom:20px;">
+    <div class="card-body">
+      <h2 style="font-size:1.1rem;margin-bottom:6px;">Your Personal Learning Profile</h2>
+      <p style="color:var(--text-muted);font-size:0.875rem;line-height:1.6;">
+        Based on your <strong style="color:var(--text);">{{ total_submissions }}</strong> submissions,
+        the mentor system has identified your most common mistakes and prepared personalised guidance.
+      </p>
+    </div>
+  </div>
+
+  {% if insights %}
+    {% for insight in insights %}
+    <div class="card" style="margin-bottom:16px; border-left:3px solid
+      {% if insight.occurrence_count >= 5 %}var(--critical)
+      {% elif insight.occurrence_count >= 3 %}var(--high)
+      {% elif insight.occurrence_count >= 2 %}var(--medium)
+      {% else %}var(--low){% endif %};">
+      <div class="card-header">
+        <div style="display:flex;align-items:center;gap:12px;flex:1;">
+          <span style="font-size:1.2rem;">
+            {% if insight.occurrence_count >= 5 %}🔴
+            {% elif insight.occurrence_count >= 3 %}🟠
+            {% elif insight.occurrence_count >= 2 %}🟡
+            {% else %}🟢{% endif %}
+          </span>
+          <div>
+            <h3 style="font-size:0.9rem;">{{ insight.bug_type }}</h3>
+            <span style="font-size:0.75rem;color:var(--text-muted);">
+              Last seen: {{ insight.last_seen.strftime('%b %d, %Y') if insight.last_seen else '—' }}
+            </span>
+          </div>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-family:var(--mono);font-size:1.5rem;font-weight:700;
+            color:{% if insight.occurrence_count >= 5 %}var(--critical){% elif insight.occurrence_count >= 3 %}var(--high){% else %}var(--medium){% endif %};">
+            {{ insight.occurrence_count }}×
+          </div>
+          <div style="font-size:0.7rem;color:var(--text-muted);">occurrences</div>
+        </div>
+      </div>
+      {% if insight.mentor_tip %}
+      <div class="card-body" style="border-top:1px solid var(--border);">
+        <div style="display:flex;gap:10px;">
+          <span style="font-size:1.1rem;flex-shrink:0;">🎓</span>
+          <p style="font-size:0.875rem;line-height:1.6;color:var(--text-muted);">{{ insight.mentor_tip }}</p>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+    {% endfor %}
+  {% else %}
+  <div class="empty-state">
+    <div class="icon">🎓</div>
+    <p>No mentor insights yet. Submit some code to start building your learning profile!</p>
+    <a href="{{ url_for('submit_code') }}" class="btn btn-primary">Submit Code</a>
+  </div>
+  {% endif %}
+
+  {% if insights %}
+  <div class="card" style="margin-top:20px;">
+    <div class="card-header"><h3>📈 Improvement Tips</h3></div>
+    <div class="card-body">
+      <div style="display:grid;gap:10px;">
+        <div style="display:flex;gap:10px;align-items:start;">
+          <span>1️⃣</span>
+          <p style="font-size:0.875rem;color:var(--text-muted);">Focus on your <strong style="color:var(--text);">top 2-3 recurring mistakes</strong> — fixing these will have the biggest impact on your code quality.</p>
+        </div>
+        <div style="display:flex;gap:10px;align-items:start;">
+          <span>2️⃣</span>
+          <p style="font-size:0.875rem;color:var(--text-muted);">Create a personal <strong style="color:var(--text);">pre-submit checklist</strong> based on your common bugs and check against it before every submission.</p>
+        </div>
+        <div style="display:flex;gap:10px;align-items:start;">
+          <span>3️⃣</span>
+          <p style="font-size:0.875rem;color:var(--text-muted);">Use <strong style="color:var(--text);">linters and static analysis tools</strong> in your IDE to catch these patterns automatically as you type.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

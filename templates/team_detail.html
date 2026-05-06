@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}{{ team.team_name }} — CodeReview Pro{% endblock %}
+{% block page_title %}◈ {{ team.team_name }}{% endblock %}
+{% block topbar_actions %}
+  <a href="{{ url_for('teams') }}" class="btn btn-secondary btn-sm">← All Teams</a>
+{% endblock %}
+
+{% block content %}
+<div style="display:grid;grid-template-columns:1fr 300px;gap:20px;">
+  <!-- LEFT: Submissions -->
+  <div>
+    <div class="card">
+      <div class="card-header">
+        <h3>📋 Team Submissions</h3>
+        <a href="{{ url_for('submit_code') }}" class="btn btn-primary btn-sm">↑ Submit</a>
+      </div>
+      {% if submissions %}
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Title</th><th>By</th><th>Lang</th><th>Bugs</th><th>Status</th><th></th></tr>
+          </thead>
+          <tbody>
+            {% for s in submissions %}
+            <tr>
+              <td style="font-weight:500;">{{ s.title }}</td>
+              <td style="color:var(--text-muted);font-size:0.8rem;">{{ s.username }}</td>
+              <td><span class="badge badge-{{ s.language }}">{{ s.language }}</span></td>
+              <td style="color:{% if s.bug_count>0 %}var(--critical){% else %}var(--low){% endif %};font-family:var(--mono);">{{ s.bug_count }}</td>
+              <td><span class="badge badge-{{ s.status }}">{{ s.status }}</span></td>
+              <td><a href="{{ url_for('view_submission', sub_id=s.submission_id) }}" class="btn btn-secondary btn-sm">View</a></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="empty-state"><div class="icon">📭</div><p>No team submissions yet.</p></div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- RIGHT: Members -->
+  <div>
+    <div class="card" style="margin-bottom:16px;">
+      <div class="card-header"><h3>👥 Members ({{ members|length }})</h3></div>
+      <div>
+        {% for m in members %}
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 16px;border-bottom:1px solid var(--border);">
+          <div>
+            <div style="font-size:0.875rem;font-weight:500;">{{ m.username }}</div>
+            <div style="font-size:0.72rem;color:var(--text-muted);">{{ m.email }}</div>
+          </div>
+          <span class="badge {% if m.role=='owner' %}badge-critical{% else %}badge-analyzed{% endif %}">{{ m.role }}</span>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    {% if my_role == 'owner' and all_users %}
+    <div class="card">
+      <div class="card-header"><h3>➕ Invite Member</h3></div>
+      <div class="card-body">
+        <form method="POST" action="{{ url_for('invite_member', team_id=team.team_id) }}">
+          <div class="form-group">
+            <label>Select User</label>
+            <select name="user_id" required>
+              <option value="">Choose a user…</option>
+              {% for u in all_users %}
+              <option value="{{ u.user_id }}">{{ u.username }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <button type="submit" class="btn btn-primary btn-sm">Invite</button>
+        </form>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
